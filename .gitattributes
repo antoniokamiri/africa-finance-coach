@@ -1,0 +1,3 @@
+# Normalise line endings in the repository so Windows and Linux (CI) agree.
+* text=auto
+*.sh text eol=lf

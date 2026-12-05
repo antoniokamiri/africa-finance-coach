@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application: services and interfaces (ports). Knows Domain, not Infrastructure or Web. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChatBot.Domain\ChatBot.Domain.csproj" />
+  </ItemGroup>
+</Project>

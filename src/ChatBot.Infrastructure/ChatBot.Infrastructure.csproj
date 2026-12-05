@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infrastructure: EF Core, repositories, external APIs (OpenAI, World Bank). Implements Application interfaces. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ChatBot.Application\ChatBot.Application.csproj" />
+    <ProjectReference Include="..\ChatBot.Domain\ChatBot.Domain.csproj" />
+  </ItemGroup>
+</Project>

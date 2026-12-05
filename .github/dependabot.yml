@@ -1,0 +1,23 @@
+# Dependabot opens pull requests when our dependencies have updates or security fixes.
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      # One PR for all Microsoft/.NET packages, so they move together.
+      dotnet:
+        patterns: ["Microsoft.*", "System.*"]
+    ignore:
+      # Stay on .NET 10 (LTS): EF Core / ASP.NET Core 11.x need .NET 11.
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

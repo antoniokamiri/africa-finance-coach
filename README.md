@@ -16,7 +16,7 @@ Work in progress. Built in phases; see `CLAUDE.md` for the architecture.
 | Phase | Topic | Status |
 |---|---|---|
 | 1 | Git, GitHub, docs | ✅ |
-| 2 | Solution skeleton, MudBlazor layout, CI | ⏳ |
+| 2 | Solution skeleton, MudBlazor layout, CI | ✅ |
 | 3 | Database, repositories, Identity | ⏳ |
 | 4 | Data collection | ⏳ |
 | 5 | Home page charts | ⏳ |
@@ -34,13 +34,25 @@ Work in progress. Built in phases; see `CLAUDE.md` for the architecture.
 Prerequisites: .NET 10 SDK, SQL Server LocalDB (comes with Visual Studio), Git.
 
 ```bash
-git clone <this repository's URL>
-cd <repository folder>
-dotnet build
+git clone https://github.com/antoniokamiri/africa-finance-coach.git
+cd africa-finance-coach
+dotnet dev-certs https --trust      # once per machine: trust the local HTTPS certificate
+dotnet build ChatBot.slnx
 dotnet test
+dotnet run --project src/ChatBot.Web --launch-profile https
 ```
 
-Run instructions and secret setup (`dotnet user-secrets`) will be added as the app grows.
+Then open https://localhost:7012. Secret setup (`dotnet user-secrets`) will be added when the app needs secrets.
+
+## Solution layout
+
+| Project | Role |
+|---|---|
+| `src/ChatBot.Domain` | Entities and business rules (no dependencies) |
+| `src/ChatBot.Application` | Services and interfaces |
+| `src/ChatBot.Infrastructure` | Database, external APIs, AI |
+| `src/ChatBot.Web` | Blazor UI (MudBlazor) and account pages |
+| `tests/ChatBot.Tests` | xUnit tests |
 
 ## Secrets
 

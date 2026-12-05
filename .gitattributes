@@ -1,3 +1,5 @@
-# Normalise line endings in the repository so Windows and Linux (CI) agree.
-* text=auto
-*.sh text eol=lf
+# Normalise line endings: LF in the repository AND in working copies,
+# so Windows (dev) and Linux (CI) see identical files and `dotnet format` agrees.
+* text=auto eol=lf
+*.png binary
+*.ico binary

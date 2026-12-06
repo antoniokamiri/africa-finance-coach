@@ -17,7 +17,7 @@ Work in progress. Built in phases; see `CLAUDE.md` for the architecture.
 |---|---|---|
 | 1 | Git, GitHub, docs | ✅ |
 | 2 | Solution skeleton, MudBlazor layout, CI | ✅ |
-| 3 | Database, repositories, Identity | ⏳ |
+| 3 | Database, repositories, Identity | ✅ |
 | 4 | Data collection | ⏳ |
 | 5 | Home page charts | ⏳ |
 | 6 | Experience levels | ⏳ |
@@ -37,12 +37,14 @@ Prerequisites: .NET 10 SDK, SQL Server LocalDB (comes with Visual Studio), Git.
 git clone https://github.com/antoniokamiri/africa-finance-coach.git
 cd africa-finance-coach
 dotnet dev-certs https --trust      # once per machine: trust the local HTTPS certificate
+dotnet tool restore                 # installs the pinned dotnet-ef tool
+dotnet tool run dotnet-ef database update -p src/ChatBot.Infrastructure -s src/ChatBot.Web   # creates the LocalDB database
 dotnet build ChatBot.slnx
 dotnet test
 dotnet run --project src/ChatBot.Web --launch-profile https
 ```
 
-Then open https://localhost:7012. Secret setup (`dotnet user-secrets`) will be added when the app needs secrets.
+Then open https://localhost:7012. In development, registration shows the email-confirmation link on screen, and password-reset links are written to the console (look for `[DEV EMAIL]`). Secret setup (`dotnet user-secrets`) will be added when the app needs secrets.
 
 ## Solution layout
 

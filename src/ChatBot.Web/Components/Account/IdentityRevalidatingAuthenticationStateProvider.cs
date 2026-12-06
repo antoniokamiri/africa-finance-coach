@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-using ChatBot.Web.Data;
+using ChatBot.Infrastructure.Identity;
 
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;

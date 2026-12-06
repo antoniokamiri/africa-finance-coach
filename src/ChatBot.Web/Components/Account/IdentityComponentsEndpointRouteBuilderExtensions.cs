@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using System.Text.Json;
 
+using ChatBot.Infrastructure.Identity;
 using ChatBot.Web.Components.Account.Pages;
 using ChatBot.Web.Components.Account.Pages.Manage;
-using ChatBot.Web.Data;
 
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;

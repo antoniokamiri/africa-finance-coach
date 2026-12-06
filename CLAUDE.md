@@ -9,8 +9,9 @@ Learning project: an AI financial-coaching chatbot (Blazor, .NET 10) with a publ
 - `ChatBot.Domain`: entities, no dependencies
 - `ChatBot.Application`: services, interfaces (repositories, AI), DTOs; depends on Domain
 - `ChatBot.Infrastructure`: EF Core, repositories, Identity store, OpenAI client, data collectors; depends on Application and Domain
-- `ChatBot.Web`: Blazor Web App (Interactive Server, global), MudBlazor UI, Identity account pages. Until Phase 3, the Identity `DbContext` still lives in `Web/Data`.
-- `ChatBot.Tests`: xUnit v3 on Microsoft Testing Platform; web integration tests use `WebApplicationFactory<Program>` with an `https://localhost` base address.
+- `ChatBot.Web`: Blazor Web App (Interactive Server, global), MudBlazor UI, Identity account pages, `Security/` (headers, password rules, rate limits, `CurrentUser`). `Program.cs` is the composition root: it calls `AddApplication()` and `AddInfrastructure()`.
+- `ChatBot.Tests`: xUnit v3 on Microsoft Testing Platform. `Domain/`, `Application/` (fakes), `Infrastructure/` (SQLite in-memory via `TestSupport/SqliteTestDatabase`), `Web/` (`TestSupport/TestWebAppFactory`: real app + SQLite, HTTPS client with cookies; `IdentityFormClient` posts the static Identity forms).
+- Database: SQL Server LocalDB `ChatBot` locally. `AppDbContext` (Identity + app tables) and migrations in `Infrastructure/Persistence`.
 - Shared settings: `Directory.Build.props` (net10.0, warnings as errors), `Directory.Packages.props` (all NuGet versions, central package management), `global.json` (SDK + test runner).
 
 ## Commands
@@ -19,14 +20,17 @@ dotnet build ChatBot.slnx
 dotnet test
 dotnet format ChatBot.slnx --verify-no-changes
 dotnet run --project src/ChatBot.Web --launch-profile https   # https://localhost:7012
-dotnet ef migrations add <Name> -p src/ChatBot.Infrastructure -s src/ChatBot.Web
+dotnet tool restore                                             # dotnet-ef pinned in dotnet-tools.json
+dotnet tool run dotnet-ef migrations add <Name> -p src/ChatBot.Infrastructure -s src/ChatBot.Web -o Persistence/Migrations
+dotnet tool run dotnet-ef database update -p src/ChatBot.Infrastructure -s src/ChatBot.Web
 ```
 SDK pinned to .NET 10 via `global.json` (a .NET 11 preview SDK is also installed on the dev machine). CI (`.github/workflows/ci.yml`) runs restore, format check, Release build and tests on every PR.
 
 ## Architecture rules
 - UI components never use `DbContext`; they call Application services only.
-- Repositories live in Infrastructure, behind interfaces defined in Application.
-- Authorisation checks happen in the service layer (e.g. a user can only access their own conversations), not only in the UI.
+- Repositories live in Infrastructure, behind interfaces defined in Application, and use `IDbContextFactory<AppDbContext>` (one short-lived context per operation; Blazor Server circuits are long-lived).
+- Authorisation checks happen in the service layer via `ICurrentUser`; services never accept a user id from the UI. A user can only access their own data.
+- Identity's `ApplicationUser` stays in Infrastructure; app data about a user goes in Domain entities (e.g. `UserProfile`) linked by `UserId` with cascade delete.
 - Web pages read indicator data from the database only, never from external sources at page load.
 - System prompt for the chatbot lives in one place (to be defined in Phase 7).
 - Identity pages (`Components/Account/**`) use STATIC rendering (`[ExcludeFromInteractiveRouting]`) and `AccountLayout`: plain HTML + Bootstrap, no MudBlazor components (MudBlazor does not support static rendering). Everything else is interactive and uses MudBlazor via `MainLayout`.
@@ -43,6 +47,11 @@ SDK pinned to .NET 10 via `global.json` (a .NET 11 preview SDK is also installed
 - Public repository: never commit API keys, passwords or connection strings with credentials. Use `dotnet user-secrets` locally.
 - EF Core LINQ / parameterised queries only; no string-built SQL.
 - Never render raw HTML (`MarkupString`) from user input, AI output or collected data.
-- Do not log secrets or chat message content.
+- Do not log secrets, chat message content or personal data such as email addresses (CodeQL checks this).
+- Identity: 12+ char passwords with upper/lower/digit, lockout after 5 failures (`Security/PasswordRules.cs`), confirmed email required, sign-in POSTs rate limited per IP (`Security/AuthRateLimiting.cs`, `RateLimiting:AuthPermitsPerMinute`). `DevelopmentEmailSender` (logs links) is registered only in Development.
 - Security headers (CSP `script-src 'self'`, no inline scripts) are set in `Web/Security/SecurityHeadersMiddleware.cs`; keep tests in `WebAppTests` passing. Auth and antiforgery cookies are `__Host-`, Secure, HttpOnly.
 - AI tools are read-only and limited to what they need. Data collector calls only allowlisted domains.
+
+## Skills (`.claude/skills/`)
+- `add-repository`: new entity → repository → service → migration → tests.
+- `security-check`: checklist to run before opening a pull request.

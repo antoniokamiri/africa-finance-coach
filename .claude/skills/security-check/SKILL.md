@@ -33,7 +33,7 @@ Review the changes on this branch (`git diff main...HEAD` plus uncommitted chang
 - Identity pages under `Components/Account` stay static (no MudBlazor, no interactive render mode).
 
 ## 6. Logging and privacy
-- No chat message text, passwords, tokens or reset links logged outside `DevelopmentEmailSender`.
+- No chat message text, email addresses or other personal data, passwords, tokens or reset links logged (reset links only in `DevelopmentEmailSender`). CodeQL flags "Exposure of private information".
 - Only the personal data the feature needs is stored. User-owned tables cascade-delete with the account.
 
 ## 7. Dependencies (A06)

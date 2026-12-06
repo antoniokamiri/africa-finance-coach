@@ -47,7 +47,7 @@ SDK pinned to .NET 10 via `global.json` (a .NET 11 preview SDK is also installed
 - Public repository: never commit API keys, passwords or connection strings with credentials. Use `dotnet user-secrets` locally.
 - EF Core LINQ / parameterised queries only; no string-built SQL.
 - Never render raw HTML (`MarkupString`) from user input, AI output or collected data.
-- Do not log secrets or chat message content.
+- Do not log secrets, chat message content or personal data such as email addresses (CodeQL checks this).
 - Identity: 12+ char passwords with upper/lower/digit, lockout after 5 failures (`Security/PasswordRules.cs`), confirmed email required, sign-in POSTs rate limited per IP (`Security/AuthRateLimiting.cs`, `RateLimiting:AuthPermitsPerMinute`). `DevelopmentEmailSender` (logs links) is registered only in Development.
 - Security headers (CSP `script-src 'self'`, no inline scripts) are set in `Web/Security/SecurityHeadersMiddleware.cs`; keep tests in `WebAppTests` passing. Auth and antiforgery cookies are `__Host-`, Secure, HttpOnly.
 - AI tools are read-only and limited to what they need. Data collector calls only allowlisted domains.

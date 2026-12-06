@@ -7,10 +7,9 @@
 
   <ItemGroup>
     <PackageReference Include="MudBlazor" />
-    <!-- Identity + EF Core stay here until Phase 3 moves the DbContext to Infrastructure. -->
+    <!-- Shows database errors nicely in Development. -->
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <!-- Needed by `dotnet ef` because Web is the startup project. The DbContext lives in Infrastructure. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" PrivateAssets="all" />
   </ItemGroup>

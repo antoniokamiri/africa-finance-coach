@@ -1,5 +1,7 @@
 using System.Net;
 
+using ChatBot.Tests.TestSupport;
+
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace ChatBot.Tests.Web;
@@ -8,7 +10,7 @@ namespace ChatBot.Tests.Web;
 /// Integration tests: start the real web app in memory and send HTTP requests to it.
 /// IClassFixture shares one running app between the tests in this class.
 /// </summary>
-public sealed class WebAppTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class WebAppTests(TestWebAppFactory factory) : IClassFixture<TestWebAppFactory>
 {
     // Use HTTPS like a real browser (our cookies are HTTPS-only),
     // and don't follow redirects automatically, so tests can check them.

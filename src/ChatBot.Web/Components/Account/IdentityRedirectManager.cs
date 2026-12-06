@@ -1,4 +1,4 @@
-using ChatBot.Web.Data;
+using ChatBot.Infrastructure.Identity;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;

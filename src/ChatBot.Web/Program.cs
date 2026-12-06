@@ -1,11 +1,14 @@
+using ChatBot.Application;
+using ChatBot.Application.Abstractions;
+using ChatBot.Infrastructure;
+using ChatBot.Infrastructure.Identity;
+using ChatBot.Infrastructure.Persistence;
 using ChatBot.Web.Components;
 using ChatBot.Web.Components.Account;
-using ChatBot.Web.Data;
 using ChatBot.Web.Security;
 
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 
 using MudBlazor.Services;
 
@@ -28,21 +31,35 @@ builder.Services.AddAuthentication(options =>
     })
     .AddIdentityCookies();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+// ---- Layers (dependency injection: register each layer's services once, here) ----
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+// ---- ASP.NET Core Identity (accounts) ----
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {
-        options.SignIn.RequireConfirmedAccount = true;
+        PasswordRules.Apply(options);
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
     })
-    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddEntityFrameworkStores<AppDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
-builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+// Password reset tokens expire after 1 hour (default is 1 day).
+builder.Services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(1));
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddSingleton<IEmailSender<ApplicationUser>, DevelopmentEmailSender>();
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+}
 
 // ---- Security settings ----
 // Login cookie: only sent over HTTPS, not readable by JavaScript, not sent on cross-site requests.
@@ -62,6 +79,8 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.Name = "__Host-ChatBot.Antiforgery";
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
+
+builder.Services.AddAuthRateLimiting();
 
 // HSTS: tells browsers "only ever use HTTPS for this site" for the next 365 days.
 builder.Services.AddHsts(options =>
@@ -87,6 +106,7 @@ app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
+app.UseRateLimiter();
 app.UseAntiforgery();
 
 app.MapStaticAssets();

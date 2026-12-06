@@ -1,11 +1,12 @@
-using ChatBot.Web.Data;
+using ChatBot.Infrastructure.Identity;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 
 namespace ChatBot.Web.Components.Account;
 
-// Remove the "else if (EmailSender is IdentityNoOpEmailSender)" block from RegisterConfirmation.razor after updating with a real implementation.
+// Used outside Development until a real email service is configured (Phase 9). It sends nothing,
+// so accounts cannot be confirmed there yet: safe by default.
 internal sealed class IdentityNoOpEmailSender : IEmailSender<ApplicationUser>
 {
     private readonly IEmailSender emailSender = new NoOpEmailSender();

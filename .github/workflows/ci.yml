@@ -1,0 +1,46 @@
+# Continuous Integration: on every pull request (and every push to main),
+# GitHub starts a fresh Linux machine, builds the code and runs the checks.
+# A pull request can only be merged when this passes (branch protection).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least privilege: this workflow only needs to read the code.
+permissions:
+  contents: read
+
+# If you push again to the same PR, cancel the older, now-pointless run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install the .NET SDK from global.json
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore NuGet packages (also fails on known-vulnerable packages)
+        run: dotnet restore ChatBot.slnx
+
+      - name: Check formatting
+        run: dotnet format ChatBot.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build ChatBot.slnx --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test --solution ChatBot.slnx --configuration Release --no-build

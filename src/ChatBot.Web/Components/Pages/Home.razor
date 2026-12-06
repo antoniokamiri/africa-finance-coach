@@ -1,0 +1,40 @@
+@page "/"
+
+<PageTitle>Africa Finance Coach</PageTitle>
+
+<MudText Typo="Typo.h4" GutterBottom="true">Africa's financial picture</MudText>
+<MudText Typo="Typo.body1" Class="mb-4">
+    Saving, investing and financial growth across Africa, compared with Kenya, South Africa,
+    Morocco, Egypt and Nigeria. Charts arrive in Phase 5.
+</MudText>
+
+<MudGrid>
+    @foreach (var country in _countries)
+    {
+        <MudItem xs="12" sm="6" md="4">
+            <MudCard Elevation="1">
+                <MudCardContent>
+                    <MudText Typo="Typo.h6">@country.Name</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@country.Code</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+<MudAlert Severity="Severity.Info" Class="mt-6" Variant="Variant.Outlined">
+    This app gives general financial education, not licensed financial advice.
+</MudAlert>
+
+@code {
+    private sealed record Country(string Code, string Name);
+
+    private static readonly Country[] _countries =
+    [
+        new("KEN", "Kenya"),
+        new("ZAF", "South Africa"),
+        new("MAR", "Morocco"),
+        new("EGY", "Egypt"),
+        new("NGA", "Nigeria"),
+    ];
+}

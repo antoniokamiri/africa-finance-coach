@@ -1,1 +1,11 @@
-<Solution />
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ChatBot.Application/ChatBot.Application.csproj" />
+    <Project Path="src/ChatBot.Domain/ChatBot.Domain.csproj" />
+    <Project Path="src/ChatBot.Infrastructure/ChatBot.Infrastructure.csproj" />
+    <Project Path="src/ChatBot.Web/ChatBot.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ChatBot.Tests/ChatBot.Tests.csproj" />
+  </Folder>
+</Solution>

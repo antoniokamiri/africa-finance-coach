@@ -1,0 +1,21 @@
+@inherits LayoutComponentBase
+
+@*
+    Layout for the ASP.NET Core Identity pages (/Account/...).
+    These pages run with STATIC server rendering because signing in has to set a cookie
+    in a normal HTTP response. MudBlazor does not support static rendering, so this
+    layout uses plain HTML + Bootstrap (loaded only here) styled to match the app theme.
+*@
+
+<HeadContent>
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+</HeadContent>
+
+<header class="account-header">
+    <a class="account-brand" href="">Africa Finance Coach</a>
+    <a class="account-home" href="">Home</a>
+</header>
+
+<main class="account-main container">
+    @Body
+</main>
